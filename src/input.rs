@@ -385,6 +385,8 @@ fn find_matching_paren(bytes: &[u8], start: usize) -> Option<usize> {
 /// Resolve @import directives by loading referenced CSS files.
 /// Follows the TS at-import.ts pattern: recursively resolves imports up to depth 100.
 pub fn resolve_imports(input: &str, base_dir: &Path, depth: usize) -> String {
+    // Strip a UTF-8 BOM so the first directive still matches (the official CLI does the same)
+    let input = input.strip_prefix('\u{feff}').unwrap_or(input);
     if depth > 100 {
         return input.to_string();
     }
