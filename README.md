@@ -1,8 +1,24 @@
 # tailwind-lite
 
-A standalone Tailwind CSS v4.3 compiler written in Rust. Produces a single binary with no runtime dependencies. No Node.js, no npm, no `node_modules` required. This is an extremely minimal fully native build for constrained environments (<5mb compared to standard ~130mb). It does not resolve any imports from node modules, it does not support plugins and there may be bugs around edge cases. If you run into any bugs then let me know so it can be fixed. This project was mostly developed by Claude with extensive guidance (it had a pretty hard time). This is not intended to be used in HMR during development.
+A standalone Tailwind CSS v4.3 compiler written in Rust. Produces a single binary with no runtime dependencies. No Node.js, no npm, no `node_modules` required. This is an extremely minimal fully native build for constrained environments (<5mb compared to standard ~130mb). It does not resolve any imports from node modules, it does not support plugins and there may be bugs around edge cases. This project was mostly developed by Claude with extensive guidance (it had a pretty hard time). This is not intended to be used in HMR during development.
 
-The output is byte-for-byte identical to the official Tailwind CSS v4.3.0 CLI as far as I know.
+## Project status: finished
+
+This project is complete and will not receive further updates. It was built for exactly one purpose — compiling Tailwind CSS in a locked-down work development environment that cannot tolerate the standard ~130mb Node toolchain — and it does that job. It is not a general-purpose replacement for the official CLI and is not maintained as one.
+
+There is deliberately no test suite or CI in this repo. Correctness was validated by differential testing: diffing this compiler's output against the official Tailwind CSS v4.3.0 CLI across several real-world fixture projects (including a full shadcn/ui project and a stress-test fixture) until the outputs matched. The known remaining deviations are listed below.
+
+### Known deviations from the official CLI
+
+The output matches the official v4.3.0 CLI closely (~99% on real projects), but is not byte-for-byte identical. Known gaps:
+
+- Named group/peer modifiers are dropped: `group-hover/sidebar:underline` produces no output.
+- The font-size line-height shorthand modifier is ignored: `text-sm/6` keeps the font's default line-height instead of `calc(var(--spacing) * 6)`.
+- Underscores inside arbitrary `url()` values are decoded to spaces: `bg-[url(/img_1.png)]` emits `url(/img 1.png)`.
+- Math operators in arbitrary values aren't fully space-normalized: `w-[calc(100%/3)]` emits `calc(100%/3)` where the official CLI emits `calc(100% / 3)`.
+- A handful of `@property` declarations and base reset variables for `text-shadow` utilities are missing.
+
+None of these mattered for the environment this was built for. If you need them, the official CLI is the answer.
 
 ## Install
 
